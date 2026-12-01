@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 <meta name="apple-itunes-app" content="app-id=6815973549" />
-<title>Leasing-Kilometer-Rechner: Mehrkilometer und Minderkilometer berechnen – Kilometerkompass</title>
-<meta name="description" content="Kostenloser Rechner: Liegst du beim Kilometerleasing über oder unter dem Soll, und was heißt das am Vertragsende in Euro? Mit Freigrenze und Hochrechnung." />
+<title>Kilometer-Leasing-Rechner: Mehr- und Minderkilometer – Kilometerkompass</title>
+<meta name="description" content="Kostenloser Kilometer-Leasing-Rechner: Mehrkilometer, Minderkilometer und Freigrenze berechnen und hochrechnen, was am Vertragsende herauskommt. Mit Beispielen." />
 <link rel="canonical" href="https://kilometerkompass.github.io/rechner.html" />
 <link rel="alternate" hreflang="de" href="https://kilometerkompass.github.io/rechner.html" />
 <link rel="alternate" hreflang="fr" href="https://kilometerkompass.github.io/fr/calculateur.html" />
@@ -19,13 +19,58 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Kilometerkompass" />
 <meta property="og:locale" content="de_DE" />
-<meta property="og:title" content="Leasing-Kilometer-Rechner" />
+<meta property="og:title" content="Kilometer-Leasing-Rechner: Mehr- und Minderkilometer berechnen" />
 <meta property="og:description" content="Liegst du über oder unter deinen Leasingkilometern – und was heißt das am Vertragsende in Euro? Kostenlos ausrechnen, direkt im Browser." />
 <meta property="og:url" content="https://kilometerkompass.github.io/rechner.html" />
 <meta property="og:image" content="https://kilometerkompass.github.io/bilder/vorschau.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Kilometer-Leasing-Rechner",
+      "url": "https://kilometerkompass.github.io/rechner.html",
+      "description": "Kostenloser Kilometer-Leasing-Rechner: Mehrkilometer, Minderkilometer und Freigrenze berechnen und hochrechnen, was am Vertragsende herauskommt. Mit Beispielen.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Alle, im Browser",
+      "inLanguage": "de",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kilometerkompass",
+        "url": "https://kilometerkompass.github.io/",
+        "logo": "https://kilometerkompass.github.io/bilder/symbol.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kilometerkompass",
+          "item": "https://kilometerkompass.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Kilometer-Leasing-Rechner",
+          "item": "https://kilometerkompass.github.io/rechner.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" type="image/png" href="bilder/symbol.png" />
 <link rel="apple-touch-icon" href="bilder/symbol.png" />
 <link rel="stylesheet" href="stil.css" />
@@ -43,7 +88,7 @@
 <main class="artikel">
   <div class="spalte">
 
-    <h1>Leasing-Kilometer-Rechner</h1>
+    <h1>Kilometer-Leasing-Rechner</h1>
     <p class="vorspann">Liegst du bei deinem Kilometerleasing über oder unter dem Soll – und was heißt das am Vertragsende in Euro oder Franken? Trag die Angaben aus deinem Vertrag und deinen heutigen Kilometerstand ein.</p>
     <p class="stand">Der Rechner läuft nur in deinem Browser. Was du eingibst, wird weder übertragen noch gespeichert.</p>
 
@@ -222,6 +267,80 @@
     <h3>Wenn ab heute kein Kilometer mehr dazukommt</h3>
     <p>Diese Zeile zeigt die Untergrenze: Weniger als hier kann bei einer Nachzahlung nicht mehr herauskommen, und mehr Vergütung als hier gibt es nicht.</p>
 
+    <h2>Rechenbeispiele: 10.000 bis 40.000&#160;km im Jahr</h2>
+    <p>Was kostet es, wenn du 10&#160;Prozent mehr fährst als vereinbart, und was bringt es, wenn du 10&#160;Prozent weniger fährst? Die Tabelle rechnet mit 36&#160;Monaten Laufzeit, 0,12&#160;€ je Mehrkilometer, 0,07&#160;€ je Minderkilometer und einer Freigrenze von 2.500&#160;km, die als Freibetrag abgezogen wird.</p>
+    <div class="tabelle-rahmen">
+      <table class="tabelle eng">
+        <caption>Beispiel: 36&#160;Monate, 10&#160;Prozent mehr oder weniger gefahren; + Nachzahlung, − Vergütung</caption>
+        <thead>
+          <tr>
+            <th scope="col">Vereinbart im Jahr</th>
+            <th scope="col" class="zahl">Gesamt</th>
+            <th scope="col" class="zahl">10&#160;% mehr</th>
+            <th scope="col" class="zahl">10&#160;% weniger</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">10.000&#160;km</th>
+            <td class="zahl">30.000&#160;km</td>
+            <td class="zahl">+60,00&#160;€</td>
+            <td class="zahl">−35,00&#160;€</td>
+          </tr>
+          <tr>
+            <th scope="row">15.000&#160;km</th>
+            <td class="zahl">45.000&#160;km</td>
+            <td class="zahl">+240,00&#160;€</td>
+            <td class="zahl">−140,00&#160;€</td>
+          </tr>
+          <tr>
+            <th scope="row">20.000&#160;km</th>
+            <td class="zahl">60.000&#160;km</td>
+            <td class="zahl">+420,00&#160;€</td>
+            <td class="zahl">−245,00&#160;€</td>
+          </tr>
+          <tr>
+            <th scope="row">30.000&#160;km</th>
+            <td class="zahl">90.000&#160;km</td>
+            <td class="zahl">+780,00&#160;€</td>
+            <td class="zahl">−455,00&#160;€</td>
+          </tr>
+          <tr>
+            <th scope="row">40.000&#160;km</th>
+            <td class="zahl">120.000&#160;km</td>
+            <td class="zahl">+1.140,00&#160;€</td>
+            <td class="zahl">−665,00&#160;€</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Das sind Beispielwerte, keine Richtwerte. Deine Sätze, deine Freigrenze und ein möglicher Deckel stehen im Vertrag; oben im Rechner stellst du alles ein.</p>
+
+    <h3>Kilometerleasing mit 40.000&#160;km im Jahr: die Rechnung Schritt für Schritt</h3>
+    <p>Vereinbart sind 40.000&#160;km im Jahr über 36&#160;Monate, also 120.000&#160;km. Du fährst 44.000&#160;km im Jahr und landest bei 132.000&#160;km. Das sind 12.000&#160;Mehrkilometer. Nach Abzug der Freigrenze von 2.500&#160;km werden 9.500&#160;km berechnet: 9.500&#160;km&#160;×&#160;0,12&#160;€&#160;=&#160;1.140,00&#160;€. Ohne Freigrenze wären es 12.000&#160;km&#160;×&#160;0,12&#160;€&#160;=&#160;1.440,00&#160;€.</p>
+    <p>Bei so hohen Laufleistungen machen schon wenige Prozent viel aus. Ob eine höhere Stufe mit höherer Rate günstiger wäre, rechnest du unter <a href="angebotsvergleich.html">Leasing-Angebote vergleichen</a> aus.</p>
+
+    <h2>Leasing-Kilometer überschritten: Was jetzt?</h2>
+    <p>Über dem Soll zu liegen heißt noch nicht, dass du nachzahlst. Abgerechnet wird erst am Vertragsende, und bis dahin kannst du gegensteuern:</p>
+    <ul>
+      <li><strong>Hochrechnen:</strong> Trag deinen Stand oben ein und sieh nach, ob du am Ende überhaupt aus der Freigrenze herauskommst.</li>
+      <li><strong>Weniger fahren:</strong> Je früher du anfängst, desto kleiner muss die Änderung im Monat ausfallen. Wie, steht unter <a href="mehrkilometer.html">Mehrkilometer beim Leasing</a>.</li>
+      <li><strong>Laufleistung erhöhen:</strong> Manche Leasinggeber passen den Vertrag an. Ob sich das lohnt, zeigt <a href="kilometer-anpassen.html">Leasing-Kilometer erhöhen oder nachkaufen</a>.</li>
+      <li><strong>Rücklage bilden:</strong> Teil die erwartete Nachzahlung durch die restlichen Monate und leg den Betrag zurück.</li>
+    </ul>
+
+    <h2>Häufige Fragen zum Rechner</h2>
+    <h3>Wie berechnet man Mehrkilometer beim Leasing?</h3>
+    <p>Kilometerstand bei der Rückgabe minus Kilometerstand bei der Übernahme ergibt die gefahrenen Kilometer. Davon gehen die vereinbarte Gesamtlaufleistung und, falls vorhanden, die Freigrenze ab. Der Rest mal Satz je Mehrkilometer ist die Nachzahlung.</p>
+    <h3>Wie berechnet man Minderkilometer?</h3>
+    <p>Umgekehrt: vereinbarte Gesamtlaufleistung minus gefahrene Kilometer, minus Freigrenze, mal Satz je Minderkilometer. Dieser Satz ist meist niedriger, und viele Verträge begrenzen die Vergütung. Auch das kannst du oben eintragen. Mehr dazu unter <a href="minderkilometer.html">Minderkilometer und Freigrenze</a>.</p>
+    <h3>Funktioniert der Rechner auch für Österreich und die Schweiz?</h3>
+    <p>Ja, gerechnet wird überall gleich. Für die Schweiz stellst du oben auf Franken um. Ob zu den Sätzen noch Mehrwertsteuer kommt, steht in deinem Vertrag.</p>
+    <h3>Gilt der Rechner auch für Restwertleasing?</h3>
+    <p>Nein. Beim Restwertleasing wird am Ende nicht nach Kilometern abgerechnet, sondern nach dem Wert des Autos. Was das für dich bedeutet, steht unter <a href="kilometerleasing-oder-restwertleasing.html">Kilometerleasing oder Restwertleasing</a>.</p>
+    <h3>Kostet der Rechner etwas?</h3>
+    <p>Nein, und du brauchst auch kein Konto. Er läuft nur in deinem Browser und speichert nichts.</p>
+
     <p class="stand">Alle Angaben ohne Gewähr. Maßgeblich ist immer dein Vertrag und die Abrechnung deines Leasinggebers.</p>
 
     <ul class="weiterlesen">
@@ -229,6 +348,7 @@
       <li><a href="minderkilometer.html">Minderkilometer und Freigrenze</a> – was du zurückbekommst</li>
       <li><a href="kilometer-check-jahresende.html">Kilometer-Check zum Jahresende</a> – in fünf Minuten prüfen, ob eine Nachzahlung droht</li>
       <li><a href="leasingrueckgabe.html">Leasingrückgabe</a> – die Kilometer im Blick behalten</li>
+      <li><a href="kilometerleasing-oder-restwertleasing.html">Kilometerleasing oder Restwertleasing</a> – was am Vertragsende abgerechnet wird</li>
       <li><a href="angebotsvergleich.html">Leasing-Angebote vergleichen</a> – welche Laufleistung für den nächsten Vertrag passt</li>
     </ul>
 
@@ -248,6 +368,7 @@
         <li><a href="mehrkilometer.html">Mehrkilometer</a></li>
         <li><a href="kilometer-anpassen.html">Kilometer anpassen</a></li>
         <li><a href="minderkilometer.html">Minderkilometer und Freigrenze</a></li>
+        <li><a href="kilometerleasing-oder-restwertleasing.html">Kilometer- oder Restwertleasing</a></li>
         <li><a href="leasing-vorzeitig-beenden.html">Vorzeitig beenden</a></li>
         <li><a href="leasingrueckgabe.html">Leasingrückgabe</a></li>
       </ul>
