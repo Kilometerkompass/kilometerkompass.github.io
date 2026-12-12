@@ -17,8 +17,15 @@
  * auch Meilen.
  *
  * Die Texte, die das Skript selbst ausgibt, stehen unten in TEXTE, je Sprache
- * der Seite (<html lang>: de, fr, it, es, en; sonst Deutsch). Zahlen und Datum
- * schreibt es im Format aus waehrung.js (Sprache der Seite und Währung).
+ * der Seite (<html lang>: de, fr, it, es, en; sonst Deutsch). Die Seiten für
+ * die USA und Kanada (en-US, en-CA) bekommen das Englische mit den wenigen
+ * nordamerikanischen Wörtern (enNordamerika), fr-CA das Französische mit
+ * Begriffen aus Québec (frKanada). Zahlen und Datum schreibt es im Format aus
+ * waehrung.js (Sprache der Seite und Währung).
+ *
+ * Das Beispiel („Try an Example“) nimmt eigene Werte vom Knopf, wenn die Seite
+ * welche mitgibt (data-vereinbart …, siehe `beispiel`) – so rechnen die Seiten
+ * für die USA und Kanada ohne Vergütung für Minderkilometer.
  *
  * Alles bleibt im Browser: nichts wird übertragen oder gespeichert.
  */
@@ -259,7 +266,49 @@
     }
   };
 
-  var T = TEXTE[(document.documentElement.lang || "de").slice(0, 2).toLowerCase()] || TEXTE.de;
+  // Amerikanisch und kanadisch (en-US, en-CA): wie Britisch, nur was dort
+  // anders heißt – das Auto wird bei „delivery“ übernommen, nicht bei
+  // „collection“; „right away“ statt „straight away“. Wie in der App (en-US, en-CA).
+  // Minderkilometer werden in den USA und in Kanada nicht vergütet; ohne Satz
+  // sagt der Rechenweg das, statt „refunded at $0.00“ zu rechnen.
+  TEXTE.enNordamerika = Object.assign({}, TEXTE.en, {
+    leer: "Enter the start of the lease, term, mileage allowance and today’s odometer reading – the result appears right away.",
+    unterUebernahme: function (km) { return "This reading is below the odometer reading at delivery (" + km + ")."; },
+    rechenweg: function (r) {
+      if (!r.mehr && r.ohneSatz) {
+        return "Unused mileage: " + r.abweichung + " under the allowance – nothing is refunded, as your lease doesn’t credit unused mileage.";
+      }
+      return TEXTE.en.rechenweg(r);
+    }
+  });
+
+  // Französisch für Kanada (fr-CA): Begriffe wie in Québec üblich („frais de
+  // kilométrage excédentaire“), kein Leerzeichen vor „;“ und „?“, Kilometer
+  // ohne Vergütung wie oben.
+  TEXTE.frKanada = Object.assign({}, TEXTE.fr, {
+    schlussabrechnung: "Bilan final",
+    abrechnungLetzterStand: "Bilan au dernier relevé",
+    rechenweg: function (r) {
+      if (!r.mehr && r.ohneSatz) {
+        return "Kilomètres non utilisés" + NBSP + ": " + r.abweichung + " en dessous du kilométrage prévu – rien n’est remboursé, votre contrat ne rembourse pas les kilomètres non utilisés.";
+      }
+      var weg = r.abweichung + (r.mehr ? " au-dessus" : " en dessous") + " du kilométrage prévu";
+      if (r.nichts && r.gedeckelt) {
+        weg += " – d’après vos données, rien n’est remboursé.";
+      } else if (r.nichts) {
+        weg += " – c’est dans la tolérance, rien n’est facturé ni remboursé.";
+      } else {
+        weg += "; " + r.abgerechnet + (r.mehr ? " facturés à " : " remboursés à ") + r.satz + " par km.";
+        if (r.gedeckelt) weg += " Le plafond de remboursement s’applique.";
+      }
+      return (r.mehr ? "Frais de kilométrage excédentaire" : "Remboursement") + NBSP + ": " + weg;
+    }
+  });
+
+  var seitensprache = document.documentElement.lang || "de";
+  var T = /^en-(US|CA)$/i.test(seitensprache) ? TEXTE.enNordamerika
+    : /^fr-CA$/i.test(seitensprache) ? TEXTE.frKanada
+    : TEXTE[seitensprache.slice(0, 2).toLowerCase()] || TEXTE.de;
 
   // Tag und Monat zweistellig wie in der App: „05.10.2026“, nicht „5.10.2026“;
   // auf Französisch „05/10/2026“, mit Franken „05.10.2026“. Das Format folgt
@@ -413,7 +462,10 @@
       satz: Waehrung.satz(a.satz),
       einheit: einheit.zeichen,
       nichts: a.kilometer === 0,
-      gedeckelt: a.gedeckelt
+      gedeckelt: a.gedeckelt,
+      // Ohne Satz (kein Satz eingetragen): nur enNordamerika und frKanada
+      // werten das aus.
+      ohneSatz: a.satz === 0
     })));
     return block;
   }
@@ -552,19 +604,30 @@
     return jetzt.getFullYear() + "-" + monat + "-" + tagImMonat;
   }
 
+  /**
+   * Ein Wert für das Beispiel: vom Knopf (data-vereinbart, data-stand,
+   * data-satz-mehr, data-satz-minder, data-freigrenze), sonst `deutsch`.
+   * Beides in deutscher Schreibweise („60.000“, „0,12“), Waehrung.eingabe
+   * schreibt es für die Seite um; ein leeres Attribut lässt das Feld leer.
+   */
+  function beispielwert(name, deutsch) {
+    var wert = document.getElementById("beispiel").dataset[name];
+    return Waehrung.eingabe(wert === undefined ? deutsch : wert);
+  }
+
   /** Ein Beispiel zum Ausprobieren: drei Jahre, 45.000 km, gut ein Jahr gefahren. */
   function beispiel() {
     var jetzt = new Date();
     var beginn = new Date(jetzt.getFullYear() - 1, jetzt.getMonth() - 2, 1);
     feld("beginn").value = beginn.getFullYear() + "-" + String(beginn.getMonth() + 1).padStart(2, "0") + "-01";
     feld("laufzeit").value = "36";
-    feld("vereinbart").value = Waehrung.eingabe("45.000");
+    feld("vereinbart").value = beispielwert("vereinbart", "45.000");
     feld("uebernahme").value = "10";
     feld("stichtag").value = heute();
-    feld("stand").value = Waehrung.eingabe("22.000");
-    feld("satzMehr").value = Waehrung.eingabe("0,12");
-    feld("satzMinder").value = Waehrung.eingabe("0,07");
-    feld("freigrenze").value = Waehrung.eingabe("2.500");
+    feld("stand").value = beispielwert("stand", "22.000");
+    feld("satzMehr").value = beispielwert("satzMehr", "0,12");
+    feld("satzMinder").value = beispielwert("satzMinder", "0,07");
+    feld("freigrenze").value = beispielwert("freigrenze", "2.500");
     rechnen();
     ausgabe.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }

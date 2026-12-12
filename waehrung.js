@@ -12,32 +12,41 @@
  * Großbritannien und Irland und kennt Pfund (en-GB, „£1,234.50“) und Euro
  * (en-IE, „€1,234.50“), keine Franken.
  *
+ * Die Seiten für die USA und Kanada erkennt das Skript an der Region in
+ * <html lang> und kennen je nur eine Währung: en-US den US-Dollar
+ * („$1,234.50“, „10,000 mi“), en-CA den kanadischen Dollar („$1,234.50“,
+ * „20,000 km“), fr-CA ebenfalls den kanadischen Dollar, aber
+ * französisch-kanadisch geschrieben („1 234,50 $“, „20 000 km“). Jede andere
+ * Region (en-GB, de-CH …) zählt wie die Sprache allein, also wie bisher.
+ *
  * Voreingestellt: „?waehrung=chf“ oder „?waehrung=eur“ (auf Englisch
  * „?waehrung=gbp“ oder „?waehrung=eur“) in der Adresse, sonst Franken, wenn
  * der Browser auf die Schweiz oder Liechtenstein eingestellt ist, sonst Euro;
- * auf Englisch Euro, wenn der Browser auf Irland eingestellt ist, sonst Pfund.
+ * auf Englisch Euro, wenn der Browser auf Irland eingestellt ist, sonst Pfund;
+ * auf den Seiten für die USA und Kanada immer deren Dollar.
  * Gespeichert wird nichts; gewechselt wird mit der Auswahl „Währung“, und die
  * Links zum anderen Rechner nehmen die Wahl der Franken mit.
  *
  * Auf der Seite:
- * - <select id="waehrung"> mit den Werten EUR und CHF (Englisch: GBP und EUR)
- * - <span class="waehrung">€</span> für jedes Währungszeichen
+ * - <select id="waehrung"> mit den Werten EUR und CHF (Englisch: GBP und EUR);
+ *   auf den Seiten für die USA und Kanada keine Auswahl
+ * - <span class="waehrung">€</span> für jedes Währungszeichen (dort „$“)
  * - data-chf="…" an Texten und data-chf-href="…" an Links mit eigener
  *   Schweizer Fassung; auf Englisch data-eur="…" und data-eur-href="…" für
  *   die irische Fassung. Im HTML steht die erste Währung (Euro bzw. Pfund).
  * - Platzhalter der Eingabefelder werden selbst umgeschrieben („0,12“ → „0.12“),
  *   eingetragene Beträge (inputmode="decimal") beim Wechsel ebenso. Auf
- *   Englisch stehen die Platzhalter schon englisch im HTML und bleiben, wie
- *   sie sind: Pfund und Euro schreiben dort gleich.
+ *   Englisch (auch en-US und en-CA) stehen die Platzhalter schon englisch im
+ *   HTML und bleiben, wie sie sind: Pfund und Euro schreiben dort gleich.
  *
  * Unten außerdem `Entfernung`: Kilometer oder Meilen.
  */
 
 /**
- * Zeigt an Texten und Links mit eigener Fassung (data-chf, data-eur, data-km
- * bzw. data-chf-href …) die Fassung `name`, wenn `aktiv`, sonst die aus dem
- * HTML. Die wird dafür beim ersten Aufruf unter `ablage` abgelegt (data-eur,
- * data-gbp bzw. data-mi, an Links data-eur-href …).
+ * Zeigt an Texten und Links mit eigener Fassung (data-chf, data-eur, data-km,
+ * data-mi bzw. data-chf-href …) die Fassung `name`, wenn `aktiv`, sonst die aus
+ * dem HTML. Die wird dafür beim ersten Aufruf unter `ablage` abgelegt (data-eur,
+ * data-gbp, data-mi bzw. data-km, an Links data-eur-href …).
  */
 function fassungenZeigen(name, aktiv, ablage) {
   "use strict";
@@ -56,14 +65,15 @@ function fassungenZeigen(name, aktiv, ablage) {
 var Waehrung = (function () {
   "use strict";
 
-  var ZEICHEN = { EUR: "€", CHF: "CHF", GBP: "£" };
+  var ZEICHEN = { EUR: "€", CHF: "CHF", GBP: "£", USD: "$", CAD: "$" };
 
   /*
    * Je Sprache der Seite und Währung: das Format für Intl (`sprache`) und die
    * Schreibweise der Eingaben (`gruppe`, `dezimal`) für Platzhalter, Beispiel
    * und Wechsel der Währung. `vierstellig: false` schreibt vierstellige Zahlen
    * ohne Tausenderzeichen („2500“), wie Intl auf Italienisch und Spanisch.
-   * Die erste Währung je Sprache ist die, die im HTML steht.
+   * Die erste Währung je Sprache ist die, die im HTML steht. Die Schlüssel
+   * mit Region (en-us …) gelten nur für genau diese Seiten, siehe oben.
    */
   var SCHREIBWEISEN = {
     de: {
@@ -85,14 +95,27 @@ var Waehrung = (function () {
     en: {
       GBP: { sprache: "en-GB", gruppe: ",", dezimal: "." },
       EUR: { sprache: "en-IE", gruppe: ",", dezimal: "." }
+    },
+    "en-us": {
+      USD: { sprache: "en-US", gruppe: ",", dezimal: "." }
+    },
+    "en-ca": {
+      CAD: { sprache: "en-CA", gruppe: ",", dezimal: "." }
+    },
+    "fr-ca": {
+      CAD: { sprache: "fr-CA", gruppe: " ", dezimal: "," }
     }
   };
   var RECHNER = /(^|\/)(rechner|angebotsvergleich|calculateur|calcolatore|calculadora)\.html/;
 
-  var seitensprache = (document.documentElement.lang || "de").slice(0, 2).toLowerCase();
+  // Genau die Region, wenn es sie oben gibt (en-us, en-ca, fr-ca), sonst die
+  // Sprache allein (en-GB → en, de-CH → de).
+  var seitenlang = (document.documentElement.lang || "de").toLowerCase();
+  var seitensprache = SCHREIBWEISEN[seitenlang] ? seitenlang : seitenlang.slice(0, 2);
   if (!SCHREIBWEISEN[seitensprache]) seitensprache = "de";
-  var englisch = seitensprache === "en";
+  var englisch = seitensprache.slice(0, 2) === "en";
   var waehrungen = Object.keys(SCHREIBWEISEN[seitensprache]);
+  var dollar = waehrungen[0] === "USD" || waehrungen[0] === "CAD";
   var code = voreinstellung();
   var beobachter = [];
 
@@ -103,6 +126,8 @@ var Waehrung = (function () {
   function voreinstellung() {
     var adresse = /[?&]waehrung=([a-z]{3})(&|$)/i.exec(window.location.search);
     if (adresse && waehrungen.indexOf(adresse[1].toUpperCase()) >= 0) return adresse[1].toUpperCase();
+    // USA und Kanada: nur eine Währung.
+    if (waehrungen.length === 1) return waehrungen[0];
     var sprachen = navigator.languages || [navigator.language || ""];
     if (englisch) return sprachen.some(function (s) { return /-IE$/i.test(s); }) ? "EUR" : "GBP";
     return sprachen.some(function (s) { return /-(CH|LI)$/i.test(s); }) ? "CHF" : "EUR";
@@ -112,7 +137,7 @@ var Waehrung = (function () {
     return new Intl.NumberFormat(schreibweise().sprache, optionen);
   }
 
-  /** Cent, Rappen oder Pence als Betrag: „1.234,50 €“, „CHF 1'234.50“ oder „£1,234.50“. */
+  /** Cent, Rappen oder Pence als Betrag: „1.234,50 €“, „CHF 1'234.50“, „£1,234.50“ oder „1 234,50 $“. */
   function betrag(cent) {
     return format({ style: "currency", currency: code }).format(cent / 100);
   }
@@ -139,10 +164,14 @@ var Waehrung = (function () {
    * Englisch ist umgekehrt: Der Punkt ist das Dezimalzeichen, das Komma trennt
    * Tausender („1,500“, „1,234.50“). Ein Komma ohne Punkt, das nicht so
    * Tausender trennt, gilt als Dezimalkomma („0,12“, „0,125“).
+   *
+   * Mit Dollar (USA, Kanada) fällt auch das Dollarzeichen weg („$0.25“, „US$“,
+   * „CA$“, „C$“); en-US und en-CA lesen wie Englisch, fr-CA wie Französisch.
    */
   function lesen(text) {
     var roh = text.replace(/[\s€'’]|CHF|Fr\./gi, "");
     if (englisch) roh = roh.replace(/£/g, "");
+    if (dollar) roh = roh.replace(/(US|CA|C)?\$/gi, "");
     if (roh === "") return null;
     if (englisch) {
       if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(roh)) {
@@ -247,27 +276,33 @@ var Waehrung = (function () {
 })();
 
 /*
- * Kilometer oder Meilen. Wählbar nur auf der englischen Seite, sonst immer
- * Kilometer.
+ * Kilometer oder Meilen. Wählbar nur auf den englischen Seiten (Großbritannien
+ * und Irland, USA, Kanada), sonst immer Kilometer – auch auf fr-CA.
  *
  * Wie in der App wird nichts umgerechnet: Die Zahlen stehen so im Vertrag,
  * es ändert sich nur das Zeichen dahinter („mi“ oder „km“).
  *
  * Voreingestellt: „?entfernung=mi“ oder „?entfernung=km“ in der Adresse, sonst
- * Kilometer mit Euro (Irland) und Meilen mit Pfund. Gespeichert wird nichts;
- * gewechselt wird mit der Auswahl „Distance“, unabhängig von der Währung.
+ * Kilometer mit Euro (Irland) und kanadischen Dollar, Meilen mit Pfund und
+ * US-Dollar. Gespeichert wird nichts; gewechselt wird mit der Auswahl
+ * „Distance“, unabhängig von der Währung.
  *
  * Auf der Seite:
  * - <select id="entfernung"> mit den Werten mi und km
  * - <span class="entfernung">mi</span> für jedes Zeichen der Einheit
  * - data-km="…" an Texten mit eigener Fassung für Kilometer („per km“); im
- *   HTML steht die Fassung für Meilen
+ *   HTML steht die Fassung für Meilen. Auf der kanadischen Seite (en-CA) ist es
+ *   umgekehrt: Im HTML stehen Kilometer, data-mi="…" trägt die Fassung für
+ *   Meilen („per mile“).
  */
 var Entfernung = (function () {
   "use strict";
 
-  var sprache = (document.documentElement.lang || "de").slice(0, 2).toLowerCase();
-  var englisch = sprache === "en";
+  var lang = (document.documentElement.lang || "de").toLowerCase();
+  var englisch = lang.slice(0, 2) === "en";
+  // Die Einheit, deren Fassung im HTML steht, und die andere mit data-…
+  var imHtml = lang === "en-ca" ? "km" : "mi";
+  var andere = imHtml === "km" ? "mi" : "km";
   var code = voreinstellung();
   var beobachter = [];
 
@@ -275,14 +310,14 @@ var Entfernung = (function () {
     if (!englisch) return "km";
     var adresse = /[?&]entfernung=(km|mi)(&|$)/i.exec(window.location.search);
     if (adresse) return adresse[1].toLowerCase();
-    return Waehrung.code === "EUR" ? "km" : "mi";
+    return Waehrung.code === "EUR" || Waehrung.code === "CAD" ? "km" : "mi";
   }
 
   function seiteAnpassen() {
     document.querySelectorAll(".entfernung").forEach(function (e) {
       e.textContent = code;
     });
-    fassungenZeigen("km", code === "km", "mi");
+    fassungenZeigen(andere, code === andere, imHtml);
   }
 
   var auswahl = document.getElementById("entfernung");
